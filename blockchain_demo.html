@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Blockchain Demo</title>
+
+    <style>
+      :root {
+        --bg: #0b0f19;
+        --panel: #161e2d;
+        --primary: #3b82f6;
+        --success: #10b981;
+        --danger: #ef4444;
+        --text: #f8fafc;
+      }
+
+      body {
+        font-family:
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 20px;
+        overflow-x: hidden;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 2.2rem;
+        background: #fff;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      #script-container {
+        max-width: 800px;
+        margin: 20px auto;
+        background: var(--panel);
+        padding: 25px;
+        border-radius: 15px;
+        border-left: 5px solid var(--primary);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        font-size: 1.2rem;
+        line-height: 1.6;
+      }
+
+      .blockchain {
+        display: flex;
+        justify-content: center;
+        gap: 80px;
+        margin-top: 60px;
+        perspective: 1000px;
+        position: relative;
+      }
+
+      .block {
+        background: var(--panel);
+        width: 280px;
+        padding: 20px;
+        border-radius: 15px;
+        border: 2px solid #334155;
+        transition: 0.4s;
+      }
+
+      .block.valid {
+        border-color: var(--success);
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+      }
+
+      .block.invalid {
+        border-color: var(--danger);
+        box-shadow: 0 0 20px rgba(239, 68, 68, 0.25);
+      }
+
+      .block.highlight {
+        transform: scale(1.05);
+        border-color: var(--primary);
+      }
+
+      .block-header {
+        font-weight: bold;
+        color: var(--primary);
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .data-box {
+        background: #0b0f19;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        font-size: 0.9rem;
+        word-break: break-all;
+      }
+
+      .hash-label {
+        font-size: 0.7rem;
+        color: #94a3b8;
+        margin-top: 10px;
+      }
+
+      .hash-value {
+        font-family: Courier New;
+        font-size: 0.75rem;
+        color: #60a5fa;
+        word-break: break-all;
+      }
+
+      #connector-layer {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .arrow-line {
+        fill: none;
+        stroke-width: 3;
+        stroke-linecap: round;
+      }
+
+      .controls {
+        margin-top: 50px;
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      button {
+        padding: 15px 40px;
+        font-size: 1rem;
+        font-weight: bold;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .btn-next {
+        background: var(--primary);
+        color: white;
+      }
+
+      .btn-next:hover {
+        transform: translateY(-3px);
+      }
+
+      .btn-reset {
+        background: #475569;
+        color: white;
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+        }
+        70% {
+          box-shadow: 0 0 0 20px rgba(245, 158, 11, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+        }
+      }
+
+      .mining {
+        animation: pulse 1s infinite;
+        border-color: #f59e0b !important;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h1>MÔ PHỎNG VÀ THỰC NGHIỆM BLOCKCHAIN</h1>
+
+    <div id="script-container">Nhấn NEXT để bắt đầu demo Blockchain</div>
+
+    <div class="blockchain">
+      <svg id="connector-layer"></svg>
+
+      <div class="block" id="b0">
+        <div class="block-header">BLOCK 1 <small id="n0"></small></div>
+        <div class="hash-label">DATA</div>
+        <div class="data-box" id="d0"></div>
+
+        <div class="hash-label">PREVIOUS HASH</div>
+        <div class="hash-value">000000...</div>
+
+        <div class="hash-label">HASH</div>
+        <div class="hash-value" id="h0"></div>
+      </div>
+
+      <div class="block" id="b1">
+        <div class="block-header">BLOCK 2 <small id="n1"></small></div>
+        <div class="hash-label">DATA</div>
+        <div class="data-box" id="d1"></div>
+
+        <div class="hash-label">PREVIOUS HASH</div>
+        <div class="hash-value" id="p1"></div>
+
+        <div class="hash-label">HASH</div>
+        <div class="hash-value" id="h1"></div>
+      </div>
+
+      <div class="block" id="b2">
+        <div class="block-header">BLOCK 3 <small id="n2"></small></div>
+        <div class="hash-label">DATA</div>
+        <div class="data-box" id="d2"></div>
+
+        <div class="hash-label">PREVIOUS HASH</div>
+        <div class="hash-value" id="p2"></div>
+
+        <div class="hash-label">HASH</div>
+        <div class="hash-value" id="h2"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-reset" onclick="location.reload()">Reset</button>
+      <button class="btn-next" onclick="nextStep()" id="nextBtn">NEXT</button>
+    </div>
+
+    <script>
+      function fakeHash(text) {
+        let chars = "abcdef0123456789";
+        let hash = "";
+
+        let seed = 0;
+        for (let i = 0; i < text.length; i++) seed += text.charCodeAt(i);
+
+        for (let i = 0; i < 64; i++)
+          hash += chars[Math.abs((seed * i * 13) % 16)];
+
+        return hash;
+      }
+
+      let blocks = [
+        {
+          index: 1,
+          nonce: 321,
+          data: "A gửi B 10 BTC",
+          prev: "000000",
+          hash: "",
+        },
+        { index: 2, nonce: 120, data: "Transaction B", prev: "", hash: "" },
+        { index: 3, nonce: 98, data: "Transaction C", prev: "", hash: "" },
+      ];
+
+      let step = 0;
+
+      function update() {
+        blocks.forEach((b, i) => {
+          if (i > 0) b.prev = blocks[i - 1].hash;
+
+          b.hash = fakeHash(b.index + b.data + b.prev + b.nonce);
+
+          document.getElementById("d" + i).innerText = b.data;
+          document.getElementById("h" + i).innerText = b.hash;
+          document.getElementById("n" + i).innerText = "Nonce: " + b.nonce;
+
+          if (i > 0) document.getElementById("p" + i).innerText = b.prev;
+        });
+
+        validate();
+
+        drawArrows();
+      }
+
+      function validate() {
+        blocks.forEach((b, i) => {
+          let el = document.getElementById("b" + i);
+
+          let valid = true;
+
+          if (i > 0 && b.prev !== blocks[i - 1].hash) valid = false;
+
+          let recalculated = fakeHash(b.index + b.data + b.prev + b.nonce);
+
+          if (recalculated !== b.hash) valid = false;
+
+          if (valid) el.className = "block valid";
+          else el.className = "block invalid";
+        });
+      }
+
+      function drawArrows() {
+        let svg = document.getElementById("connector-layer");
+        svg.innerHTML = "";
+
+        let container = document
+          .querySelector(".blockchain")
+          .getBoundingClientRect();
+
+        for (let i = 0; i < 2; i++) {
+          let start = document.getElementById("h" + i).getBoundingClientRect();
+          let end = document
+            .getElementById("p" + (i + 1))
+            .getBoundingClientRect();
+
+          let x1 = start.right - container.left;
+          let y1 = start.top - container.top;
+
+          let x2 = end.left - container.left;
+          let y2 = end.top - container.top;
+
+          let path = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path",
+          );
+
+          path.setAttribute(
+            "d",
+            `M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}`,
+          );
+
+          path.setAttribute("stroke", "#10b981");
+          path.setAttribute("class", "arrow-line");
+
+          svg.appendChild(path);
+        }
+      }
+
+      async function mine(index) {
+        let el = document.getElementById("b" + index);
+        el.classList.add("mining");
+
+        await new Promise((r) => setTimeout(r, 1000));
+
+        blocks[index].nonce += Math.floor(Math.random() * 500);
+
+        el.classList.remove("mining");
+
+        update();
+      }
+
+      async function nextStep() {
+        step++;
+
+        let s = document.getElementById("script-container");
+
+        switch (step) {
+          case 1:
+            s.innerText = "Blockchain gồm nhiều block liên kết với nhau.";
+            update();
+            break;
+
+          case 2:
+            s.innerText =
+              "Mỗi block chứa dữ liệu giao dịch. Ví dụ: A gửi B 10 BTC.";
+            document.getElementById("b0").classList.add("highlight");
+            break;
+
+          case 3:
+            s.innerText = "Hash là dấu vân tay của dữ liệu.";
+            break;
+
+          case 4:
+            s.innerText = "Hash của block trước được lưu vào block sau.";
+            document.getElementById("b0").classList.remove("highlight");
+            break;
+
+          case 5:
+            s.innerText = "Bây giờ hacker sửa 10 BTC thành 100 BTC.";
+
+            blocks[0].data = "A gửi B 100 BTC";
+
+            update();
+
+            break;
+
+          case 6:
+            s.innerText = "Hash thay đổi → chuỗi phía sau bị lỗi.";
+            break;
+
+          case 7:
+            s.innerText = "Hacker phải mine lại block 1.";
+            await mine(0);
+            break;
+
+          case 8:
+            s.innerText = "Sau đó hacker phải mine block 2.";
+            await mine(1);
+            break;
+
+          case 9:
+            s.innerText = "Và tiếp tục mine block 3.";
+            await mine(2);
+            break;
+
+          case 10:
+            s.innerText =
+              "Để sửa lịch sử blockchain, hacker phải tính toán lại toàn bộ chuỗi.";
+            break;
+
+          case 11:
+            s.innerText =
+              "Điều này gần như không thể trừ khi kiểm soát 51% sức mạnh mạng lưới.";
+            document.getElementById("nextBtn").innerText = "END";
+            break;
+        }
+      }
+
+      update();
+
+      window.onresize = drawArrows;
+    </script>
+  </body>
+</html>
